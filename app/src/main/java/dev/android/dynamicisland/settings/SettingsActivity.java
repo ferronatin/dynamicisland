@@ -26,6 +26,7 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 import dev.android.dynamicisland.R;
+import dev.android.dynamicisland.standalone.Standalone;
 import dev.android.dynamicisland.island.rules.RuleDictionary;
 import dev.android.dynamicisland.xposed.Diagnostics;
 import java.util.ArrayDeque;
@@ -77,9 +78,12 @@ public final class SettingsActivity extends Activity {
         @Override public void run() {
             if (statusHero == null || isFinishing() || isDestroyed()) return;
             boolean connected = Diagnostics.statusAcknowledgedSince(SettingsActivity.this, statusNonce);
-            if (connected) ui.setHero(statusHero, true, getString(R.string.ui_connected), getString(R.string.ui_connected_detail));
+            boolean free = Standalone.ACTIVE;
+            if (connected) ui.setHero(statusHero, true, getString(free ? R.string.standalone_island_running : R.string.ui_connected),
+                    getString(free ? R.string.standalone_island_running_detail : R.string.ui_connected_detail));
             else if (SystemClock.elapsedRealtime() - statusRequested >= 3000)
-                ui.setHero(statusHero, false, getString(R.string.ui_connection_unknown), getString(R.string.status_waiting_detail));
+                ui.setHero(statusHero, false, getString(R.string.ui_connection_unknown),
+                        getString(free ? R.string.standalone_waiting_detail : R.string.status_waiting_detail));
             if (!connected && SystemClock.elapsedRealtime() - statusRequested < 3000) statusHandler.postDelayed(this, 250);
         }
     };
@@ -332,10 +336,16 @@ public final class SettingsActivity extends Activity {
         ui.searchEntry(page,search::launch);
         recommendations.addTo(page);
         statusHero = ui.hero(page);
-        ui.setHero(statusHero, false, getString(R.string.ui_checking_connection), getString(R.string.ui_status_hint));
-        statusNonce = Diagnostics.requestStatus(this);
-        statusRequested = SystemClock.elapsedRealtime();
-        statusHandler.post(statusPoll);
+        if (Standalone.ACTIVE && !StandaloneSetup.ready(this)) {
+            // root-free: nothing to ask until the island has its two permissions
+            ui.setHero(statusHero, false, getString(R.string.standalone_island_off), getString(R.string.standalone_island_off_detail));
+        } else {
+            ui.setHero(statusHero, false, getString(R.string.ui_checking_connection), getString(R.string.ui_status_hint));
+            statusNonce = Diagnostics.requestStatus(this);
+            statusRequested = SystemClock.elapsedRealtime();
+            statusHandler.post(statusPoll);
+        }
+        if (Standalone.ACTIVE) StandaloneSetup.addTo(this, ui, page);
         ui.category(page, getString(R.string.hub_settings));
         LinearLayout main = ui.card(page);
         ui.linkRow(main, getString(R.string.ui_notifications), getString(R.string.ui_notifications_summary), () -> open(this::notificationsPage));
@@ -346,7 +356,8 @@ public final class SettingsActivity extends Activity {
         ui.linkRow(main, getString(R.string.ui_about), getString(R.string.ui_about_summary), () -> open(this::aboutPage));
         LinearLayout restart = ui.card(page);
         ui.valueRow(restart, getString(R.string.ui_settings_language), languageLabel(), this::openLanguageSettings);
-        ui.actionRow(restart, getString(R.string.restart_systemui), getString(R.string.restart_systemui_sum), this::confirmRestart);
+        if (Standalone.ACTIVE) ui.actionRow(restart, getString(R.string.standalone_restart), getString(R.string.standalone_restart_sum), this::confirmRestart);
+        else ui.actionRow(restart, getString(R.string.restart_systemui), getString(R.string.restart_systemui_sum), this::confirmRestart);
         ui.note(page, getString(R.string.ui_language_scope));
     }
 
@@ -766,6 +777,10 @@ public final class SettingsActivity extends Activity {
     }
 
     private void confirmRestart() {
+        if (Standalone.ACTIVE) {
+            StandaloneSetup.confirmRestart(this);
+            return;
+        }
         new AlertDialog.Builder(this)
                 .setTitle(R.string.restart_systemui)
                 .setMessage(R.string.restart_systemui_confirm)

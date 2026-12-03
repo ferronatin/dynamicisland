@@ -797,4 +797,32 @@
     <string name="search_terms_screen_recording">screen recording record recorder capture timer stop chip off disable</string>
     <string name="setting_peek_pull_buttons">Pull down for buttons</string>
     <string name="setting_peek_pull_buttons_desc">Notification cards open without their buttons. Pull a card down to show them.</string>
+    <!-- root-free mode (accessibility overlay + notification access) -->
+    <string name="standalone_island_running">Island running</string>
+    <string name="standalone_island_running_detail">The island answered this check. No root needed.</string>
+    <string name="standalone_island_off">Island off</string>
+    <string name="standalone_island_off_detail">Allow the two required permissions below to start it.</string>
+    <string name="standalone_waiting_detail">Turn the accessibility service off and on again, or tap Restart island.</string>
+    <string name="standalone_permissions">Permissions</string>
+    <string name="standalone_permissions_desc">Everything runs with ordinary Android permissions: no root, no LSPosed.</string>
+    <string name="standalone_perm_accessibility">Show the island (Accessibility)</string>
+    <string name="standalone_perm_accessibility_sum">Required. Lets the island sit above the status bar and notice which app is open and when the shade is pulled down.</string>
+    <string name="standalone_perm_notifications">Notification access</string>
+    <string name="standalone_perm_notifications_sum">Required. Calls, music, timers, navigation, downloads and messages become cards.</string>
+    <string name="standalone_perm_phone">Phone</string>
+    <string name="standalone_perm_phone_sum">Optional. Shows incoming calls while they ring.</string>
+    <string name="standalone_perm_nearby">Nearby devices</string>
+    <string name="standalone_perm_nearby_sum">Optional. Names and battery of Bluetooth headphones.</string>
+    <string name="standalone_perm_microphone">Microphone</string>
+    <string name="standalone_perm_microphone_sum">Optional. Lets the music waveform follow the sound. Nothing is recorded.</string>
+    <string name="standalone_perm_battery">Unrestricted battery</string>
+    <string name="standalone_perm_battery_sum">Recommended. Keeps One UI from putting the island to sleep.</string>
+    <string name="standalone_allowed">✓ Allowed</string>
+    <string name="standalone_allow">Tap to allow</string>
+    <string name="standalone_restricted_note">Installed from an APK file? If Android greys out the switch, open App info, tap ⋮ at the top right, choose Allow restricted settings, then try again.</string>
+    <string name="standalone_popup_note">One UI still shows its own pop-up for new messages. To see them only on the island, go to Settings &gt; Notifications &gt; Notification pop-up style and choose Brief.</string>
+    <string name="standalone_restart">Restart island</string>
+    <string name="standalone_restart_sum">Closes and reopens the island so every change applies at once.</string>
+    <string name="standalone_restart_confirm">The island closes for a moment and starts again.</string>
+    <string name="standalone_accessibility_description">Draws the Dynamic Island above the status bar and notices which app is open and when the notification shade is pulled down. It does not read or send the contents of your screen.</string>
 </resources>

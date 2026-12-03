@@ -207,7 +207,7 @@ final class PositionScreen {
         prefs.edit().putLong(ModuleSettings.KEY_PILL_PREVIEW_UNTIL, active ? System.currentTimeMillis() + PREVIEW_FILE_MS : 0L).apply();
         try {
             android.content.Intent intent = new android.content.Intent(ModuleSettings.ACTION_PILL_PREVIEW);
-            intent.setPackage("com.android.systemui");
+            intent.setPackage(dev.android.dynamicisland.standalone.Standalone.ACTIVE ? activity.getPackageName() : "com.android.systemui");
             intent.putExtra(ModuleSettings.KEY_PILL_ANCHOR, anchor());
             intent.putExtra(ModuleSettings.KEY_PILL_X_DP, value(ModuleSettings.KEY_PILL_X_DP, 0));
             intent.putExtra(ModuleSettings.KEY_PILL_Y_DP, value(ModuleSettings.KEY_PILL_Y_DP, 0));

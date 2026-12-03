@@ -411,7 +411,7 @@ final class HeadsUpTakeover {
         final String key = sbn.getKey();
         for (long delay : STOCK_WATCH_MS) {
             placement.view().postDelayed(() -> {
-                if (owner(key) == item) HeadsUpHooks.dismissStock(key);
+                if (owner(key) == item && !dev.android.dynamicisland.standalone.Standalone.ACTIVE) HeadsUpHooks.dismissStock(key);
             }, delay);
         }
         if (item.otpCode != null) {

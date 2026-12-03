@@ -788,4 +788,32 @@
     <string name="search_terms_screen_recording">画面録画 録画 レコーダー キャプチャ タイマー 停止 チップ オフ 無効</string>
     <string name="setting_peek_pull_buttons">下に引いてボタンを表示</string>
     <string name="setting_peek_pull_buttons_desc">通知カードをボタンなしで開きます。カードを下に引くとボタンを表示します。</string>
+    <!-- root-free mode (accessibility overlay + notification access) -->
+    <string name="standalone_island_running">アイランド動作中</string>
+    <string name="standalone_island_running_detail">アイランドがこの確認に応答しました。root は不要です。</string>
+    <string name="standalone_island_off">アイランドはオフ</string>
+    <string name="standalone_island_off_detail">下の必須の権限を2つ許可すると起動します。</string>
+    <string name="standalone_waiting_detail">ユーザー補助サービスをオフにしてから再度オンにするか、アイランドを再起動をタップしてください。</string>
+    <string name="standalone_permissions">権限</string>
+    <string name="standalone_permissions_desc">すべて通常の Android の権限で動作します。root も LSPosed も不要です。</string>
+    <string name="standalone_perm_accessibility">アイランドを表示 (ユーザー補助)</string>
+    <string name="standalone_perm_accessibility_sum">必須。アイランドをステータスバーの上に表示し、開いているアプリと通知パネルが引き下げられたことを把握します。</string>
+    <string name="standalone_perm_notifications">通知へのアクセス</string>
+    <string name="standalone_perm_notifications_sum">必須。通話、音楽、タイマー、ナビ、ダウンロード、メッセージがカードになります。</string>
+    <string name="standalone_perm_phone">電話</string>
+    <string name="standalone_perm_phone_sum">任意。着信中の電話を表示します。</string>
+    <string name="standalone_perm_nearby">付近のデバイス</string>
+    <string name="standalone_perm_nearby_sum">任意。Bluetooth イヤホンの名前とバッテリー。</string>
+    <string name="standalone_perm_microphone">マイク</string>
+    <string name="standalone_perm_microphone_sum">任意。音楽の波形を音に合わせて動かします。録音はしません。</string>
+    <string name="standalone_perm_battery">バッテリー制限なし</string>
+    <string name="standalone_perm_battery_sum">推奨。One UI がアイランドをスリープさせないようにします。</string>
+    <string name="standalone_allowed">✓ 許可済み</string>
+    <string name="standalone_allow">タップして許可</string>
+    <string name="standalone_restricted_note">APK ファイルからインストールしましたか？スイッチがグレーの場合は、アプリ情報を開き、右上の ⋮ から制限付き設定を許可を選んでから、もう一度お試しください。</string>
+    <string name="standalone_popup_note">One UI は新しいメッセージに独自のポップアップを表示し続けます。アイランドだけで見るには、設定 &gt; 通知 &gt; 通知のポップアップスタイルで簡易表示を選んでください。</string>
+    <string name="standalone_restart">アイランドを再起動</string>
+    <string name="standalone_restart_sum">変更をまとめて反映するため、アイランドを閉じて開き直します。</string>
+    <string name="standalone_restart_confirm">アイランドが一瞬閉じて、再び起動します。</string>
+    <string name="standalone_accessibility_description">ステータスバーの上に Dynamic Island を表示し、開いているアプリと通知パネルが引き下げられたことを把握します。画面の内容を読み取ったり送信したりはしません。</string>
 </resources>

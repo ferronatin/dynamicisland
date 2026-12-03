@@ -27,7 +27,8 @@ public final class Diagnostics {
     /** A new challenge prevents a report left by a previous process from looking connected. */
     public static long requestStatus(Context ctx) {
         long nonce = Math.max(1, SystemClock.elapsedRealtimeNanos());
-        android.content.Intent request = new android.content.Intent(ACTION_STATUS_PING).setPackage("com.android.systemui");
+        android.content.Intent request = new android.content.Intent(ACTION_STATUS_PING)
+                .setPackage(dev.android.dynamicisland.standalone.Standalone.ACTIVE ? ctx.getPackageName() : "com.android.systemui");
         request.putExtra("nonce", nonce);
         android.app.BroadcastOptions options = android.app.BroadcastOptions.makeBasic();
         options.setShareIdentityEnabled(true);
@@ -38,13 +39,26 @@ public final class Diagnostics {
 
     public static void acknowledgeStatus(Context ctx, long nonce) {
         if (nonce <= 0) return;
+        if (dev.android.dynamicisland.standalone.Standalone.ACTIVE) {
+            dev.android.dynamicisland.standalone.Standalone.writeStatus(ctx, Long.toString(nonce));
+            return;
+        }
         try { Settings.Global.putString(ctx.getContentResolver(), STATUS_SETTING, Long.toString(nonce)); }
         catch (RuntimeException ignored) { }
     }
 
+    /** The last acknowledged status nonce: a global setting inside System UI, a file of the app when root-free. */
+    private static String statusValue(Context ctx) {
+        if (dev.android.dynamicisland.standalone.Standalone.ACTIVE) {
+            String value = dev.android.dynamicisland.standalone.Standalone.readStatus(ctx);
+            return value == null ? null : value.trim();
+        }
+        return Settings.Global.getString(ctx.getContentResolver(), STATUS_SETTING);
+    }
+
     public static boolean statusAcknowledged(Context ctx, long nonce) {
         if (nonce <= 0) return false;
-        try { return Long.toString(nonce).equals(Settings.Global.getString(ctx.getContentResolver(), STATUS_SETTING)); }
+        try { return Long.toString(nonce).equals(statusValue(ctx)); }
         catch (RuntimeException ignored) { return false; }
     }
 
@@ -52,7 +66,7 @@ public final class Diagnostics {
     public static boolean statusAcknowledgedSince(Context ctx, long nonce) {
         if (nonce <= 0) return false;
         try {
-            long acknowledged = Long.parseLong(Settings.Global.getString(ctx.getContentResolver(), STATUS_SETTING));
+            long acknowledged = Long.parseLong(statusValue(ctx));
             return acknowledged >= nonce && acknowledged <= SystemClock.elapsedRealtimeNanos();
         } catch (RuntimeException ignored) { return false; }
     }
@@ -206,6 +220,10 @@ public final class Diagnostics {
         final Context c = context;
         new Thread(() -> {
             try {
+                if (dev.android.dynamicisland.standalone.Standalone.ACTIVE) {
+                    dev.android.dynamicisland.standalone.Standalone.writeReport(c, text);
+                    return;
+                }
                 Settings.Global.putString(c.getContentResolver(), SETTING, text);
             } catch (Throwable ignored) {
                 // no permission on this build: the module log still has everything
@@ -216,6 +234,9 @@ public final class Diagnostics {
     /** For the settings app: the report System UI left, or null when the module has not run there. */
     public static String read(Context ctx) {
         try {
+            if (dev.android.dynamicisland.standalone.Standalone.ACTIVE) {
+                return dev.android.dynamicisland.standalone.Standalone.readReport(ctx);
+            }
             return Settings.Global.getString(ctx.getContentResolver(), SETTING);
         } catch (Throwable t) {
             return null;

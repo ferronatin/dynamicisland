@@ -91,15 +91,20 @@ final class IslandSources {
         promoted = new PromotedSource(ctx, main, onChange);
         recorder = new RecorderNotificationSource(ctx, onChange);
         recorder.setLifecycleSession(cast::recorderLifecycle);
-        recorder.setOnShownChanged(() -> main.post(HideDuplicated::rebuild));
-        promoted.setOnShownChanged(() -> main.post(HideDuplicated::rebuild));
+        recorder.setOnShownChanged(() -> main.post(IslandSources::rebuildShade));
+        promoted.setOnShownChanged(() -> main.post(IslandSources::rebuildShade));
         rules = new RuleSource(ctx, main, onChange);
-        progress.setOnShownChanged(() -> main.post(HideDuplicated::rebuild));
-        rules.setOnShownChanged(() -> main.post(HideDuplicated::rebuild));
-        torch.onShownChanged = () -> main.post(HideDuplicated::rebuild);
+        progress.setOnShownChanged(() -> main.post(IslandSources::rebuildShade));
+        rules.setOnShownChanged(() -> main.post(IslandSources::rebuildShade));
+        torch.onShownChanged = () -> main.post(IslandSources::rebuildShade);
         incoming = new IncomingCallSource(ctx);
         calls = new CallSource(ctx, main, onChange, callClock);
         peeks = new PeekSource(ctx, main, onChange);
+    }
+
+    /** Asks System UI's shade to drop the rows the island now shows; nothing to do in the root-free app. */
+    private static void rebuildShade() {
+        if (!dev.android.dynamicisland.standalone.Standalone.ACTIVE) HideDuplicated.rebuild();
     }
 
     /** Starts the sources that listen on their own; the event and privacy islands may fail without harm. */

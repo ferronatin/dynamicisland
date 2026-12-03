@@ -322,7 +322,7 @@ final class IslandPlacement {
         boolean hiding = view != null && !view.isSuppressedNow();
         if (hiding != lastOriginalHiding) {
             lastOriginalHiding = hiding;
-            main.post(HideDuplicated::rebuild);
+            if (!dev.android.dynamicisland.standalone.Standalone.ACTIVE) main.post(HideDuplicated::rebuild);
         }
     }
 
@@ -602,6 +602,14 @@ final class IslandPlacement {
 
     /** Vertical centre of the status bar contents (where the camera hole is), in screen pixels. */
     private float statusBarCenterY() {
+        if (dev.android.dynamicisland.standalone.Standalone.ACTIVE && window != null) {
+            // root-free: no status bar view to measure, but the camera cutout is exactly where the island belongs
+            DisplayCutout cutout = window.cutout();
+            Rect top = cutout == null ? null : cutout.getBoundingRectTop();
+            if (top != null && !top.isEmpty()) {
+                return top.exactCenterY();
+            }
+        }
         if (statusBarView != null) {
             int id = statusBarView.getResources().getIdentifier("status_bar_contents", "id", "com.android.systemui");
             View contents = id == 0 ? null : statusBarView.findViewById(id);

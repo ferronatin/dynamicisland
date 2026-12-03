@@ -620,6 +620,9 @@ public final class ModuleSettings {
      * when it holds nothing (the framework did not let System UI read it) the module app's provider is asked instead.
      */
     private static SharedPreferences readSource() {
+        if (dev.android.dynamicisland.standalone.Standalone.ACTIVE) {
+            return readStandaloneSource();
+        }
         boolean first = prefs == null;
         if (first) {
             prefs = new XSharedPreferences(PACKAGE, FILE);
@@ -650,6 +653,21 @@ public final class ModuleSettings {
             return fresh ? prefs : null;
         }
         if (loaded && viaProvider && remote.equals(lastRemote)) {
+            return null;
+        }
+        loaded = true;
+        viaProvider = true;
+        lastRemote = remote;
+        return new MapPrefs(remote);
+    }
+
+    /**
+     * Root-free: the island runs in the app's own {@code :island} process, which asks the settings provider (in the
+     * app's main process) for every value; that always answers the latest write, with no world-readable file.
+     */
+    private static SharedPreferences readStandaloneSource() {
+        Map<String, Object> remote = readProvider();
+        if (remote == null || (loaded && remote.equals(lastRemote))) {
             return null;
         }
         loaded = true;
@@ -1131,7 +1149,8 @@ public final class ModuleSettings {
     /** Style the system popup in place; stock alert decisions, input and lifetime remain authoritative. */
     public static boolean systemPopupStyle() {
         ensureStarted();
-        return systemPopupStyle;
+        // restyling One UI's own popup needs the System UI hooks: the root-free island always uses its own cards
+        return systemPopupStyle && !dev.android.dynamicisland.standalone.Standalone.ACTIVE;
     }
 
     /** Drop the shade row of a progress notification while the island shows its card. */

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Root-free island: may draw an accessibility overlay above the status bar, and looks only at which windows are on
+     screen (the app in front, the pulled-down shade). It never reads view text and performs no gestures besides
+     opening the notification shade when the collapsed island is swiped down. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowsChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagRetrieveInteractiveWindows"
+    android:canRetrieveWindowContent="true"
+    android:description="@string/standalone_accessibility_description"
+    android:isAccessibilityTool="false"
+    android:notificationTimeout="100" />

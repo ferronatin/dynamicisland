@@ -117,13 +117,33 @@ public final class MediaSource {
     public void start() {
         output = new OutputSource(ctx, main, onChange);
         output.start();
+        listenToSessions();
+    }
+
+    private boolean sessionsListening;
+
+    /**
+     * Inside System UI any session can be read. The root-free app reads them through its notification listener, so
+     * there it works only once notification access is granted: {@link #restartSessions} tries again then.
+     */
+    private void listenToSessions() {
+        if (sessionsListening) return;
         try {
             MediaSessionManager manager = ctx.getSystemService(MediaSessionManager.class);
-            manager.addOnActiveSessionsChangedListener(sessionsListener, null, main);
-            sync(manager.getActiveSessions(null));
+            android.content.ComponentName listener = dev.android.dynamicisland.standalone.Standalone.ACTIVE
+                    ? dev.android.dynamicisland.standalone.Standalone.listenerComponent(ctx) : null;
+            manager.addOnActiveSessionsChangedListener(sessionsListener, listener, main);
+            sessionsListening = true;
+            sync(manager.getActiveSessions(listener));
         } catch (Throwable t) {
             XLog.e("media sessions unavailable", t);
         }
+    }
+
+    /** Root-free: notification access was just granted or reconnected; start reading the media sessions. */
+    public void restartSessions() {
+        if (output == null) return; // not started yet: start() will do it
+        listenToSessions();
     }
 
     /** Replaces the tracked sessions with {@code controllers}, keeping the state of those still active. */

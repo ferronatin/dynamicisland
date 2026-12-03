@@ -115,7 +115,8 @@ public final class OaSource {
             if (a.isMedia() || a.key == null || a.pkg == null) {
                 return order;
             }
-            if (a.isGroupSummary() || (a.isNowBarStyle() && !ModuleSettings.experimentalRecovery()) || a.isCallStyle() || a.isDemoted()) {
+            if (a.isGroupSummary() || (a.isNowBarStyle() && !ModuleSettings.experimentalRecovery()
+                    && !dev.android.dynamicisland.standalone.Standalone.ACTIVE) || a.isCallStyle() || a.isDemoted()) {
                 return order;
             }
             String target = a.targetPackage();

@@ -785,4 +785,32 @@
     <string name="search_terms_screen_recording">gravação de tela gravar gravador captura cronômetro parar chip desligar desativar</string>
     <string name="setting_peek_pull_buttons">Puxar para baixo para ver botões</string>
     <string name="setting_peek_pull_buttons_desc">Cards de notificação abrem sem seus botões. Puxe um card para baixo para exibi-los.</string>
+    <!-- root-free mode (accessibility overlay + notification access) -->
+    <string name="standalone_island_running">Ilha ativa</string>
+    <string name="standalone_island_running_detail">A ilha respondeu a esta verificação. Sem root.</string>
+    <string name="standalone_island_off">Ilha desligada</string>
+    <string name="standalone_island_off_detail">Permita as duas permissões obrigatórias abaixo para ligá-la.</string>
+    <string name="standalone_waiting_detail">Desative e ative de novo o serviço de acessibilidade, ou toque em Reiniciar ilha.</string>
+    <string name="standalone_permissions">Permissões</string>
+    <string name="standalone_permissions_desc">Tudo funciona com permissões comuns do Android: sem root, sem LSPosed.</string>
+    <string name="standalone_perm_accessibility">Mostrar a ilha (Acessibilidade)</string>
+    <string name="standalone_perm_accessibility_sum">Obrigatória. Deixa a ilha ficar sobre a barra de status e saber qual app está aberto e quando o painel é puxado.</string>
+    <string name="standalone_perm_notifications">Acesso às notificações</string>
+    <string name="standalone_perm_notifications_sum">Obrigatória. Chamadas, música, timers, navegação, downloads e mensagens viram cards.</string>
+    <string name="standalone_perm_phone">Telefone</string>
+    <string name="standalone_perm_phone_sum">Opcional. Mostra chamadas recebidas enquanto tocam.</string>
+    <string name="standalone_perm_nearby">Dispositivos próximos</string>
+    <string name="standalone_perm_nearby_sum">Opcional. Nome e bateria dos fones Bluetooth.</string>
+    <string name="standalone_perm_microphone">Microfone</string>
+    <string name="standalone_perm_microphone_sum">Opcional. Faz a onda da música acompanhar o som. Nada é gravado.</string>
+    <string name="standalone_perm_battery">Bateria sem restrições</string>
+    <string name="standalone_perm_battery_sum">Recomendado. Impede a One UI de colocar a ilha para dormir.</string>
+    <string name="standalone_allowed">✓ Permitido</string>
+    <string name="standalone_allow">Toque para permitir</string>
+    <string name="standalone_restricted_note">Instalou por arquivo APK? Se o Android deixar a chave cinza, abra Informações do app, toque em ⋮ no canto superior direito, escolha Permitir configurações restritas e tente de novo.</string>
+    <string name="standalone_popup_note">A One UI ainda mostra o próprio pop-up de mensagens novas. Para vê-las só na ilha, vá em Configurações &gt; Notificações &gt; Estilo do pop-up de notificação e escolha Resumido.</string>
+    <string name="standalone_restart">Reiniciar ilha</string>
+    <string name="standalone_restart_sum">Fecha e reabre a ilha para aplicar todas as mudanças de uma vez.</string>
+    <string name="standalone_restart_confirm">A ilha fecha por um instante e liga de novo.</string>
+    <string name="standalone_accessibility_description">Desenha a Dynamic Island sobre a barra de status e percebe qual app está aberto e quando o painel de notificações é puxado. Não lê nem envia o conteúdo da sua tela.</string>
 </resources>
