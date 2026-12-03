@@ -480,8 +480,11 @@ public final class SettingsActivity extends Activity {
     private void behaviorPage() {
         subPage(getString(R.string.ui_behavior));
         LinearLayout visibility = ui.card(page);
-        toggle(visibility, R.string.always_visible_island, R.string.always_visible_island_desc,
+        Switch always = toggle(visibility, R.string.always_visible_island, R.string.always_visible_island_desc,
                 ModuleSettings.KEY_ALWAYS_VISIBLE, ModuleSettings.alwaysVisibleByDefault());
+        Switch wideIdle = toggle(visibility, R.string.wide_idle_pill, R.string.wide_idle_pill_desc,
+                ModuleSettings.KEY_WIDE_IDLE_PILL, ModuleSettings.alwaysVisibleByDefault());
+        dependent(always, OneUi.rowOf(wideIdle));
         toggle(visibility, R.string.swipe_up_hides, R.string.swipe_up_hides_desc,
                 ModuleSettings.KEY_SWIPE_UP_HIDES, true);
         toggle(visibility, R.string.swipe_down_opens, R.string.swipe_down_opens_desc,

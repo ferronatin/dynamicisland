@@ -816,4 +816,6 @@
     <string name="standalone_restart_sum">変更をまとめて反映するため、アイランドを閉じて開き直します。</string>
     <string name="standalone_restart_confirm">アイランドが一瞬閉じて、再び起動します。</string>
     <string name="standalone_accessibility_description">ステータスバーの上に Dynamic Island を表示し、開いているアプリと通知パネルが引き下げられたことを把握します。画面の内容を読み取ったり送信したりはしません。</string>
+    <string name="wide_idle_pill">幅の広い空のアイランド</string>
+    <string name="wide_idle_pill_desc">常に表示されるピルを、カメラに沿った大きさではなく、音楽再生中のピルと同じ幅にします。</string>
 </resources>

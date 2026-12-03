@@ -816,4 +816,6 @@
     <string name="standalone_restart_sum">关闭并重新打开灵动岛，使所有更改一次生效。</string>
     <string name="standalone_restart_confirm">灵动岛会短暂关闭并重新启动。</string>
     <string name="standalone_accessibility_description">在状态栏上方绘制 Dynamic Island，并得知当前打开的应用以及通知栏何时被下拉。不会读取或发送屏幕内容。</string>
+    <string name="wide_idle_pill">加宽空灵动岛</string>
+    <string name="wide_idle_pill_desc">常驻显示的胶囊与播放音乐时一样宽，而不是紧贴摄像头。</string>
 </resources>

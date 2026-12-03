@@ -816,4 +816,6 @@
     <string name="standalone_restart_sum">모든 변경을 한 번에 적용하도록 아일랜드를 닫았다가 다시 엽니다.</string>
     <string name="standalone_restart_confirm">아일랜드가 잠시 닫혔다가 다시 시작됩니다.</string>
     <string name="standalone_accessibility_description">상태 표시줄 위에 Dynamic Island를 그리고, 어떤 앱이 열려 있는지와 알림창이 내려왔는지 알아챕니다. 화면 내용을 읽거나 보내지 않습니다.</string>
+    <string name="wide_idle_pill">넓은 빈 아일랜드</string>
+    <string name="wide_idle_pill_desc">항상 표시되는 알약이 카메라에 붙지 않고 음악 재생 중인 알약만큼 넓어집니다.</string>
 </resources>

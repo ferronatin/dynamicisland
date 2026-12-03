@@ -105,7 +105,9 @@ public final class CallSource {
             }
         }
         for (IslandItem it : items.values()) {
-            if (it.packageName != null && it.packageName.equals(foregroundPackage)) {
+            // root-free: a running call stays on the island even while its app is open
+            if (it.packageName != null && it.packageName.equals(foregroundPackage)
+                    && !dev.android.dynamicisland.standalone.Standalone.ACTIVE) {
                 continue;
             }
             out.add(it);

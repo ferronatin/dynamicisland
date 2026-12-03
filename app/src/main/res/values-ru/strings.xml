@@ -816,4 +816,6 @@
     <string name="standalone_restart_sum">Закрывает и снова открывает остров, чтобы применить все изменения сразу.</string>
     <string name="standalone_restart_confirm">Остров ненадолго закроется и запустится снова.</string>
     <string name="standalone_accessibility_description">Рисует Dynamic Island над строкой состояния и замечает, какое приложение открыто и когда опущена шторка уведомлений. Не читает и не отправляет содержимое экрана.</string>
+    <string name="wide_idle_pill">Широкий пустой остров</string>
+    <string name="wide_idle_pill_desc">Постоянно видимая капсула такой же ширины, как при воспроизведении музыки, а не впритык к камере.</string>
 </resources>

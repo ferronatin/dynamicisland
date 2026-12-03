@@ -142,7 +142,26 @@ final class Metrics {
 
     /** Width of the empty pill that is kept on screen when the user wants the island always visible: a little wider than the camera. */
     float idleWidth() {
+        if (dev.android.dynamicisland.settings.ModuleSettings.wideIdlePill()) {
+            return musicWidth();
+        }
         return Math.max(minPillW, holeD + dp(IDLE_MARGIN_DP));
+    }
+
+    /**
+     * Width of the compact music pill (cover on one side, waveform on the other), worked out the way the compact
+     * content measures it, so the empty pill and the music pill are the same size.
+     */
+    float musicWidth() {
+        float wave = (Waveform.BARS * waveBarW) + ((Waveform.BARS - 1) * waveGap);
+        float width;
+        if (holeD > 0.0f) {
+            float side = Math.max(leadSize, wave);
+            width = holeD + ((holeGap + side + padding) * 2.0f);
+        } else {
+            width = (padding * 2.0f) + leadSize + innerGap + wave;
+        }
+        return Math.max(minPillW, Math.min(width, Math.max(minPillW, maxPillW)));
     }
 
     float cardWidth() {

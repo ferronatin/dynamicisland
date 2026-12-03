@@ -813,4 +813,6 @@
     <string name="standalone_restart_sum">Fecha e reabre a ilha para aplicar todas as mudanças de uma vez.</string>
     <string name="standalone_restart_confirm">A ilha fecha por um instante e liga de novo.</string>
     <string name="standalone_accessibility_description">Desenha a Dynamic Island sobre a barra de status e percebe qual app está aberto e quando o painel de notificações é puxado. Não lê nem envia o conteúdo da sua tela.</string>
+    <string name="wide_idle_pill">Ilha vazia larga</string>
+    <string name="wide_idle_pill_desc">A pílula sempre visível fica da mesma largura de quando está tocando música, em vez de ficar justa na câmera.</string>
 </resources>

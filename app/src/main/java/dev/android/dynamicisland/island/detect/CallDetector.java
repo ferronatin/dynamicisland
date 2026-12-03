@@ -18,22 +18,31 @@ public final class CallDetector {
     /** Shorthand for the flag used by almost every pattern below. */
     private static final int I = Pattern.CASE_INSENSITIVE;
     private static final Pattern DURATION = Pattern.compile("(?<![\\d:+-])(?:\\d{1,2}:)?\\d{1,2}:\\d{2}(?!\\d)");
+    // Wording: English, Korean, and Portuguese / Spanish (WhatsApp and other VoIP apps in pt-BR / es).
     private static final Pattern INCOMING = Pattern.compile(
-            "(^|\\s)(?:incoming|ringing)\\b|(^|\\s)(수신|걸려\\s*오는|전화\\s*왔|전화가\\s*왔|벨\\s*소리)(\\s|$)", I);
+            "(^|\\s)(?:incoming|ringing)\\b|(^|\\s)(수신|걸려\\s*오는|전화\\s*왔|전화가\\s*왔|벨\\s*소리)(\\s|$)"
+                    + "|chamada\\s+(?:de\\s+(?:voz|v[ií]deo)\\s+)?(?:do\\s+whatsapp\\s+)?recebida|recebendo\\s+(?:chamada|liga[çc][ãa]o)"
+                    + "|llamada\\s+(?:de\\s+(?:voz|v[ií]deo)\\s+)?entrante|(^|\\s)(?:tocando|sonando)(\\s|\\.|…|$)", I);
     private static final Pattern DIALING = Pattern.compile(
-            "^\\s*(calling|dialing|발신\\s*중|전화\\s*거는|연결\\s*중|통화\\s*연결\\s*중)\\b.*|(발신\\s*중|연결\\s*중)", I);
+            "^\\s*(calling|dialing|발신\\s*중|전화\\s*거는|연결\\s*중|통화\\s*연결\\s*중)\\b.*|(발신\\s*중|연결\\s*중)"
+                    + "|^\\s*(?:chamando|ligando|conectando|llamando)(?:\\s|\\.|…|$)", I);
     private static final Pattern ANSWER_ACTION = Pattern.compile(
-            "(answer|accept|decline|reject|받기|수락|응답|거절|수신\\s*거부)", I);
+            "(answer|accept|decline|reject|받기|수락|응답|거절|수신\\s*거부|atender|aceitar|recusar|rejeitar|contestar|aceptar|rechazar)", I);
     private static final Pattern END_ACTION = Pattern.compile(
-            "(^|\\s)(end|end\\s*call|hang\\s*up|hangup|disconnect|leave|통화\\s*종료|전화\\s*끊기|끊기|종료|나가기|연결\\s*해제|퇴장|보이스톡\\s*종료)(\\s|$)", I);
+            "(^|\\s)(end|end\\s*call|hang\\s*up|hangup|disconnect|leave|통화\\s*종료|전화\\s*끊기|끊기|종료|나가기|연결\\s*해제|퇴장|보이스톡\\s*종료"
+                    + "|desligar|encerrar(?:\\s+chamada)?|finalizar(?:\\s+(?:chamada|llamada))?|sair|colgar)(\\s|$)", I);
     private static final Pattern ACTIVE_TEXT = Pattern.compile(
             "((?:ongoing|active).{0,40}\\bcall\\b|call\\s+in\\s+progress|on\\s+call|in\\s+call|"
-                    + "voice.{0,60}(?:connected)|통화\\s*중|진행\\s*중인\\s*통화|음성\\s*(?:채널|연결)|보이스톡|페이스톡)", I);
+                    + "voice.{0,60}(?:connected)|통화\\s*중|진행\\s*중인\\s*통화|음성\\s*(?:채널|연결)|보이스톡|페이스톡"
+                    + "|chamada.{0,30}em\\s+andamento|liga[çc][ãa]o.{0,30}em\\s+andamento|em\\s+chamada|chamada\\s+ativa"
+                    + "|llamada.{0,30}en\\s+curso|en\\s+llamada)", I);
     private static final Pattern ENDED_TEXT = Pattern.compile(
             "(call\\s+(?:ended|finished|disconnected)|(?:missed|declined|rejected|completed)\\s+(?:voice\\s+|video\\s+)?call|"
-                    + "통화\\s*(?:가\\s*)?(?:종료|끝)|부재중|놓친\\s*전화|거절된\\s*통화)", I);
+                    + "통화\\s*(?:가\\s*)?(?:종료|끝)|부재중|놓친\\s*전화|거절된\\s*통화"
+                    + "|chamada.{0,25}(?:encerrada|finalizada|perdida|recusada)|liga[çc][ãa]o.{0,25}(?:encerrada|perdida)"
+                    + "|llamada.{0,25}(?:perdida|finalizada|rechazada))", I);
     private static final Pattern CONTEXT = Pattern.compile(
-            "(\\bcall\\b|\\bvoice\\s+(?:chat|channel|connection|connected)\\b|통화|전화|보이스톡|페이스톡|음성)", I);
+            "(\\bcall\\b|\\bvoice\\s+(?:chat|channel|connection|connected)\\b|통화|전화|보이스톡|페이스톡|음성|chamada|liga[çc][ãa]o|llamada)", I);
     private static final Pattern DISCORD_VOICE = Pattern.compile(
             "(\\bvoice\\s+(?:connected|connection|channel)\\b|음성\\s*(?:채널|연결))", I);
 

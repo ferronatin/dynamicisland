@@ -73,6 +73,8 @@ public final class ModuleSettings {
     public static final String KEY_I_MODE = "i_mode";
     /** Keeps an empty pill around the camera while nothing is happening (default off). */
     public static final String KEY_ALWAYS_VISIBLE = "always_visible_island";
+    /** The always-visible empty pill is as wide as the music pill instead of hugging the camera. */
+    public static final String KEY_WIDE_IDLE_PILL = "wide_idle_pill";
     public static final String KEY_NOTCH_STYLE = "notch_style";
     public static final String KEY_POPUP_SECONDS = "popup_seconds";
     public static final int POPUP_SECONDS_DEFAULT = 4;
@@ -248,6 +250,7 @@ public final class ModuleSettings {
     private static volatile boolean legacyAnimation;
     private static volatile boolean iMode;
     private static volatile boolean alwaysVisible;
+    private static volatile boolean wideIdlePill;
     private static volatile boolean notchStyle;
     private static volatile int popupSeconds = POPUP_SECONDS_DEFAULT;
     private static volatile boolean chargingText;
@@ -756,6 +759,7 @@ public final class ModuleSettings {
             applyAnimationSpeed(source);
             iMode = source.getBoolean(KEY_I_MODE, false);
             alwaysVisible = source.getBoolean(KEY_ALWAYS_VISIBLE, alwaysVisibleByDefault());
+            wideIdlePill = source.getBoolean(KEY_WIDE_IDLE_PILL, alwaysVisibleByDefault());
             notchStyle = source.getBoolean(KEY_NOTCH_STYLE, false);
             popupSeconds = readPopupSeconds(source);
             chargingText = source.getBoolean(KEY_CHARGING_TEXT, false);
@@ -872,6 +876,7 @@ public final class ModuleSettings {
         applyAnimationSpeed(settings);
         iMode = settings.getBoolean(KEY_I_MODE, false);
         alwaysVisible = settings.getBoolean(KEY_ALWAYS_VISIBLE, alwaysVisibleByDefault());
+        wideIdlePill = settings.getBoolean(KEY_WIDE_IDLE_PILL, alwaysVisibleByDefault());
         notchStyle = settings.getBoolean(KEY_NOTCH_STYLE, false);
         popupSeconds = readPopupSeconds(settings);
         chargingText = settings.getBoolean(KEY_CHARGING_TEXT, false);
@@ -1042,7 +1047,7 @@ public final class ModuleSettings {
         return "" + ambientGlow + glowAlbum + glowFollowTheme + glowStrength + "/motion=" + glowMotion + "/musicOnly=" + glowMusicOnly + "/" + glowColour + lowPerformance + "/light=" + stillMusic + staticWaveform + limitFrameRate + stillIcons + foregroundNotifications + autoOpenCards + autoOpenS + experimentalRecovery + compactEventIcons + hideBatteryIcon + accentCustom + accentColor + "/system=" + accentSystem + systemAccent + eventCharging + eventRinger + eventBluetooth + eventToggles + torchPill + "/torchStyle=" + torchStyle + headsUpIsland + allNotifications + silentNotificationCards + systemPopupStyle + progressNotifications + hideProgressOriginals
                 + smartRules + privacyIndicator + privacyLocation + privacyInApp + otpCard + otpAutoCopy + thirdPartyCalls + "/incomingCalls=" + incomingCallCards + "/screenRecording=" + screenRecordingCard + visualizer + colorIcons + shadeMedia + cardHeader
                 + "/devices=" + chargingInfo + "/" + chargingStats + "/" + eventHeadset + "/" + headsetStay + "/hotspot=" + hotspotCard + "/unlock=" + unlockNotice + "/" + unlockIconOnly + "/peekProgress=" + peekProgress + "/peekPullButtons=" + peekPullButtons + "/progressForeground=" + progressForeground + "/progressAny=" + progressAny + "/stockCharging=" + stockChargingAnimation + "/" + chargingPercentInRing + "/recordingInput=" + concurrentRecordingInput
-                + "/alwaysVisible=" + alwaysVisible + "/notch=" + notchStyle + "/popup=" + popupSeconds + "/chargingText=" + chargingText + "/swipeUpHides=" + swipeUpHides + "/swipeDownOpens=" + swipeDownOpens + "/iMotion=" + iMode + "/material=" + materialStyle + "/roundness=" + customCardRoundness + "/" + cardCornerRadiusDp + "/outline=" + pillOutlineMode + "/blur=" + transitionBlurMode + "/" + appFilter.onlyListed() + appFilter.size();
+                + "/alwaysVisible=" + alwaysVisible + "/wideIdle=" + wideIdlePill + "/notch=" + notchStyle + "/popup=" + popupSeconds + "/chargingText=" + chargingText + "/swipeUpHides=" + swipeUpHides + "/swipeDownOpens=" + swipeDownOpens + "/iMotion=" + iMode + "/material=" + materialStyle + "/roundness=" + customCardRoundness + "/" + cardCornerRadiusDp + "/outline=" + pillOutlineMode + "/blur=" + transitionBlurMode + "/" + appFilter.onlyListed() + appFilter.size();
     }
 
     /** One line in the event log whenever the values the module runs on differ from the last read. */
@@ -1249,6 +1254,7 @@ public final class ModuleSettings {
 
     /** An empty pill stays around the camera while there is nothing to show (default off). */
     public static boolean alwaysVisible() { ensureStarted(); return alwaysVisible; }
+    public static boolean wideIdlePill() { ensureStarted(); return wideIdlePill; }
 
     /**
      * Root-free app: the pill stays around the camera even with nothing going on, like a real Dynamic Island (the
