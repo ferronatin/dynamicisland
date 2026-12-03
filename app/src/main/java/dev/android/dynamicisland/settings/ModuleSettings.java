@@ -755,7 +755,7 @@ public final class ModuleSettings {
             legacyAnimation = source.getBoolean(KEY_LEGACY_ANIMATION, false);
             applyAnimationSpeed(source);
             iMode = source.getBoolean(KEY_I_MODE, false);
-            alwaysVisible = source.getBoolean(KEY_ALWAYS_VISIBLE, false);
+            alwaysVisible = source.getBoolean(KEY_ALWAYS_VISIBLE, alwaysVisibleByDefault());
             notchStyle = source.getBoolean(KEY_NOTCH_STYLE, false);
             popupSeconds = readPopupSeconds(source);
             chargingText = source.getBoolean(KEY_CHARGING_TEXT, false);
@@ -871,7 +871,7 @@ public final class ModuleSettings {
         legacyAnimation = settings.getBoolean(KEY_LEGACY_ANIMATION, false);
         applyAnimationSpeed(settings);
         iMode = settings.getBoolean(KEY_I_MODE, false);
-        alwaysVisible = settings.getBoolean(KEY_ALWAYS_VISIBLE, false);
+        alwaysVisible = settings.getBoolean(KEY_ALWAYS_VISIBLE, alwaysVisibleByDefault());
         notchStyle = settings.getBoolean(KEY_NOTCH_STYLE, false);
         popupSeconds = readPopupSeconds(settings);
         chargingText = settings.getBoolean(KEY_CHARGING_TEXT, false);
@@ -1249,6 +1249,14 @@ public final class ModuleSettings {
 
     /** An empty pill stays around the camera while there is nothing to show (default off). */
     public static boolean alwaysVisible() { ensureStarted(); return alwaysVisible; }
+
+    /**
+     * Root-free app: the pill stays around the camera even with nothing going on, like a real Dynamic Island (the
+     * user can still turn it off). The LSPosed module keeps its original default, off.
+     */
+    public static boolean alwaysVisibleByDefault() {
+        return dev.android.dynamicisland.standalone.Standalone.ACTIVE;
+    }
     /** The compact pill drawn as a notch that hangs from the top edge of the screen (for phones with a notch). */
     public static boolean notchStyle() { ensureStarted(); return notchStyle; }
 

@@ -481,7 +481,7 @@ public final class SettingsActivity extends Activity {
         subPage(getString(R.string.ui_behavior));
         LinearLayout visibility = ui.card(page);
         toggle(visibility, R.string.always_visible_island, R.string.always_visible_island_desc,
-                ModuleSettings.KEY_ALWAYS_VISIBLE, false);
+                ModuleSettings.KEY_ALWAYS_VISIBLE, ModuleSettings.alwaysVisibleByDefault());
         toggle(visibility, R.string.swipe_up_hides, R.string.swipe_up_hides_desc,
                 ModuleSettings.KEY_SWIPE_UP_HIDES, true);
         toggle(visibility, R.string.swipe_down_opens, R.string.swipe_down_opens_desc,
