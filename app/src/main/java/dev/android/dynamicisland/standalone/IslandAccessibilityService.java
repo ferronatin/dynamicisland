@@ -34,19 +34,36 @@ public final class IslandAccessibilityService extends AccessibilityService {
     /** A System UI window at least this tall (part of the screen) is the pulled-down shade. */
     private static final float SHADE_MIN_HEIGHT = 0.55f;
     private static final String SYSTEM_UI = "com.android.systemui";
+    /** A System UI window this short (part of the screen), across the top, is the status bar. */
+    private static final float STATUS_BAR_MAX_HEIGHT = 0.12f;
+    /** The status bar's icons are looked at again this often while the screen is on (a wider clock, a new icon). */
+    private static final long ICON_RESCAN_MS = 15_000;
+    /** At most this many status bar nodes are visited per look. */
+    private static final int MAX_STATUS_BAR_NODES = 400;
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Runnable windowScan = this::scanWindows;
+    private final Runnable periodicScan = new Runnable() {
+        @Override
+        public void run() {
+            PowerManager pm = getSystemService(PowerManager.class);
+            if (pm == null || pm.isInteractive()) scanWindows();
+            main.postDelayed(this, ICON_RESCAN_MS);
+        }
+    };
+    private static IslandAccessibilityService running;
     private IslandController controller;
     private boolean shadeOpen;
     private String lastForeground;
     private BroadcastReceiver screenReceiver;
     private BroadcastReceiver restartReceiver;
+    private BroadcastReceiver settingsReceiver;
 
     @Override
     protected void onServiceConnected() {
         super.onServiceConnected();
         Standalone.service = this;
+        running = this;
         XLog.event("accessibility service connected");
         try {
             controller = IslandController.init(this, getClassLoader());
@@ -59,6 +76,16 @@ public final class IslandAccessibilityService extends AccessibilityService {
         IslandNotificationListener listener = Standalone.listener;
         if (listener != null) listener.scheduleSnapshot();
         scanWindows();
+        main.postDelayed(periodicScan, ICON_RESCAN_MS);
+    }
+
+    /** Looks at the status bar again soon: a notification came or went, so its icons may have moved. */
+    public static void rescanSoon() {
+        IslandAccessibilityService service = running;
+        if (service != null) {
+            service.main.removeCallbacks(service.windowScan);
+            service.main.postDelayed(service.windowScan, 400);
+        }
     }
 
     @Override
@@ -85,6 +112,8 @@ public final class IslandAccessibilityService extends AccessibilityService {
     @Override
     public void onDestroy() {
         Standalone.service = null;
+        running = null;
+        main.removeCallbacks(periodicScan);
         super.onDestroy();
         endProcessSoon();
     }
@@ -129,6 +158,17 @@ public final class IslandAccessibilityService extends AccessibilityService {
                 Process.killProcess(Process.myPid());
             }
         };
+        settingsReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                dev.android.dynamicisland.settings.ModuleSettings.reloadNow();
+            }
+        };
+        try {
+            registerReceiver(settingsReceiver, new IntentFilter(Standalone.ACTION_SETTINGS_CHANGED), Context.RECEIVER_NOT_EXPORTED);
+        } catch (Throwable t) {
+            XLog.e("settings receiver failed", t);
+        }
         try {
             registerReceiver(restartReceiver, new IntentFilter(Standalone.ACTION_RESTART), Context.RECEIVER_NOT_EXPORTED);
         } catch (Throwable t) {
@@ -181,9 +221,12 @@ public final class IslandAccessibilityService extends AccessibilityService {
             int type = window.getType();
             if (type == AccessibilityWindowInfo.TYPE_APPLICATION && foreground == null && (window.isActive() || window.isFocused())) {
                 foreground = packageOf(window);
-            } else if (type == AccessibilityWindowInfo.TYPE_SYSTEM && !locked && screen.height() > 0) {
+            } else if (type == AccessibilityWindowInfo.TYPE_SYSTEM && screen.height() > 0) {
                 window.getBoundsInScreen(bounds);
-                if (bounds.top <= 0 && bounds.height() >= screen.height() * SHADE_MIN_HEIGHT) {
+                if (bounds.top <= 0 && bounds.height() <= screen.height() * STATUS_BAR_MAX_HEIGHT
+                        && bounds.width() >= screen.width() * 0.8f) {
+                    measureStatusBarIcons(window, screen);
+                } else if (!locked && bounds.top <= 0 && bounds.height() >= screen.height() * SHADE_MIN_HEIGHT) {
                     String pkg = packageOf(window);
                     shade |= pkg == null || SYSTEM_UI.equals(pkg);
                 }
@@ -198,6 +241,79 @@ public final class IslandAccessibilityService extends AccessibilityService {
             OngoingStore.baseActivityComponentName = new ComponentName(foreground, "");
             controller.requestRefresh();
         }
+    }
+
+    /**
+     * Finds where One UI's status bar icons are: the clock and notification icons left of the camera, the system icons
+     * right of it. Only the positions of the icons are read, never their text. The island keeps its pill between them.
+     */
+    private void measureStatusBarIcons(AccessibilityWindowInfo window, Rect screen) {
+        AccessibilityNodeInfo root;
+        try {
+            root = window.getRoot();
+        } catch (Throwable t) {
+            return;
+        }
+        if (root == null) return;
+        CharSequence pkg = root.getPackageName();
+        if (pkg != null && !SYSTEM_UI.equals(pkg.toString())) return;
+        float center = cameraCenterX(screen);
+        int left = 0;
+        int right = screen.width();
+        boolean found = false;
+        Rect r = new Rect();
+        java.util.ArrayDeque<AccessibilityNodeInfo> queue = new java.util.ArrayDeque<>();
+        queue.add(root);
+        int visited = 0;
+        while (!queue.isEmpty() && visited++ < MAX_STATUS_BAR_NODES) {
+            AccessibilityNodeInfo node = queue.poll();
+            int children = node.getChildCount();
+            for (int i = 0; i < children; i++) {
+                AccessibilityNodeInfo child = node.getChild(i);
+                if (child != null) queue.add(child);
+            }
+            if (children > 0 || !node.isVisibleToUser() || isSpacer(node)) continue;
+            node.getBoundsInScreen(r);
+            if (r.isEmpty() || r.width() > screen.width() * 0.45f) continue;
+            if (r.right <= center) {
+                left = Math.max(left, r.right);
+                found = true;
+            } else if (r.left >= center) {
+                right = Math.min(right, r.left);
+                found = true;
+            }
+            // an icon across the camera (a centred clock) is under the pill whatever its width: it sets no limit
+        }
+        int newLeft = found ? left : -1;
+        int newRight = found ? right : -1;
+        if (Math.abs(newLeft - Standalone.statusBarFreeLeft) > 2 || Math.abs(newRight - Standalone.statusBarFreeRight) > 2) {
+            Standalone.statusBarFreeLeft = newLeft;
+            Standalone.statusBarFreeRight = newRight;
+            XLog.event("status bar free gap " + newLeft + ".." + newRight);
+            if (controller != null) controller.onStatusBarIconsChanged();
+        }
+    }
+
+    /** A plain empty view (padding, a spacer between icon groups): not an icon the pill must keep clear of. */
+    private static boolean isSpacer(AccessibilityNodeInfo node) {
+        if (node.getText() != null || node.getContentDescription() != null) return false;
+        CharSequence cls = node.getClassName();
+        String name = cls == null ? "" : cls.toString();
+        return name.isEmpty() || "android.view.View".equals(name) || name.endsWith(".Space")
+                || name.endsWith("Layout") || name.endsWith("ViewGroup");
+    }
+
+    /** Horizontal centre of the camera hole, or of the screen when there is none. */
+    private float cameraCenterX(Rect screen) {
+        try {
+            android.view.DisplayCutout cutout = getSystemService(android.view.WindowManager.class)
+                    .getCurrentWindowMetrics().getWindowInsets().getDisplayCutout();
+            Rect top = cutout == null ? null : cutout.getBoundingRectTop();
+            if (top != null && !top.isEmpty()) return top.exactCenterX();
+        } catch (Throwable ignored) {
+            // no cutout information
+        }
+        return screen.width() / 2.0f;
     }
 
     private static String packageOf(AccessibilityWindowInfo window) {

@@ -32,6 +32,9 @@ A ilha roda no processo próprio `:island`; as configurações chegam pelo `Sett
 ## Limitações sem root
 
 - A cápsula da Now Bar e o pop-up de notificação da One UI **não podem ser escondidos**: a ilha fica por cima deles. Use o estilo de pop-up "Resumido".
+- Os ícones da barra de status também não podem ser escondidos: a pílula mede onde eles estão (pela acessibilidade, só a posição, nunca o texto) e fica no espaço livre ao redor da câmera.
+- A animação de carregamento da One UI não pode ser escondida, então o pop-up de carregamento da ilha vem desligado (Eventos > Carregamento liga de novo).
+- Mudanças nas configurações reconstroem a janela da ilha na hora, para a aparência nova valer em tudo.
 - Responder mensagens direto na ilha abre a conversa no app (uma sobreposição de acessibilidade não recebe o teclado).
 - Os cards dentro do painel de notificações, o estilo "pop-up do sistema" e a animação de carregamento da Samsung dependem dos ganchos no System UI e ficam desligados.
 - Câmera/microfone em uso e o material "fosco" dependem de APIs do sistema que um app pode não ter; quando faltam, a ilha usa o visual clássico.

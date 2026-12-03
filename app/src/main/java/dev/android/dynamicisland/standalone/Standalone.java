@@ -32,12 +32,44 @@ public final class Standalone {
     public static final String ISLAND_PROCESS_SUFFIX = ":island";
     /** Sent by the settings app to restart the island process (the root-free "restart System UI"). */
     public static final String ACTION_RESTART = "dev.android.dynamicisland.standalone.RESTART";
+    /** Sent by the settings app after every saved change, so the island reads the settings at once. */
+    public static final String ACTION_SETTINGS_CHANGED = "dev.android.dynamicisland.standalone.SETTINGS_CHANGED";
 
     private static final String REPORT_FILE = "island_report.txt";
     private static final String STATUS_FILE = "island_status_ack.txt";
 
     /** The running accessibility service, null while it is off. Island process only. */
     public static volatile AccessibilityService service;
+    /**
+     * Where One UI's status bar icons end, in screen pixels: the right edge of the clock and notification icons left of
+     * the camera, and the left edge of the system icons right of it. -1 while unknown. The island cannot hide those
+     * icons without root, so its pill keeps to the free gap between them (see {@link #limitPillWidthDp}).
+     */
+    public static volatile int statusBarFreeLeft = -1;
+    public static volatile int statusBarFreeRight = -1;
+    /** Room kept between the pill and the nearest status bar icon. */
+    private static final float ICON_MARGIN_DP = 4.0f;
+    private static final int MIN_FREE_DP = 64;
+
+    /**
+     * The widest the compact pill may be, in dp, so it stays clear of the status bar icons around {@code centerX};
+     * {@code userMaxDp} (0 = automatic) is kept when it is already narrower.
+     */
+    public static int limitPillWidthDp(int userMaxDp, float centerX, float density) {
+        int left = statusBarFreeLeft;
+        int right = statusBarFreeRight;
+        if (left < 0 || right < 0 || right <= left || density <= 0) {
+            return userMaxDp;
+        }
+        float half = Math.min(centerX - left, right - centerX) - (ICON_MARGIN_DP * density);
+        if (half <= 0) {
+            return userMaxDp;
+        }
+        // never thinner than the smallest pill the island draws (with many icons it may touch them a little)
+        int freeDp = Math.max(MIN_FREE_DP, (int) Math.floor((2.0f * half) / density));
+        return userMaxDp > 0 ? Math.min(userMaxDp, freeDp) : freeDp;
+    }
+
     /** The connected notification listener, null while it is not connected. Island process only. */
     public static volatile IslandNotificationListener listener;
 

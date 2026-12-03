@@ -172,6 +172,7 @@ public final class IslandController implements IslandHost, IslandWindow.Listener
         sources.start(this::requestRefresh);
         // the position settings take effect without a restart (and the sample item comes and goes with them)
         ModuleSettings.setOnSwitchesChanged(() -> main.post(() -> {
+            if (!insideSystemUi()) placement.recreateWindow(); // root-free: apply the new look everywhere at once
             sources.syncOptionalSources();
             onNotificationsSnapshot(lastNotifications);
             requestRefresh();
@@ -229,6 +230,13 @@ public final class IslandController implements IslandHost, IslandWindow.Listener
     /** False in the root-free app: the hooks into System UI's own views (shade rows, stock banners) are not there. */
     private static boolean insideSystemUi() {
         return !Standalone.ACTIVE;
+    }
+
+    /** Root-free: One UI's status bar icons moved (more notification icons, a wider clock): fit the pill again. */
+    public void onStatusBarIconsChanged() {
+        if (Looper.myLooper() != main.getLooper()) { main.post(this::onStatusBarIconsChanged); return; }
+        placement.updateGeometry();
+        requestRefresh();
     }
 
     /** Root-free: notification access arrived (or came back), so the media sessions can be read now. */

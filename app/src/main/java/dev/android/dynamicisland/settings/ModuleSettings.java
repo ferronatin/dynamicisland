@@ -572,6 +572,16 @@ public final class ModuleSettings {
     /** The loop is waiting the long time: it has to be brought forward to see a state that just began. */
     private static volatile boolean slowLoop;
 
+    /** Root-free: the settings app just wrote a value; read the store now instead of waiting for the loop. */
+    public static void reloadNow() {
+        Handler handler = reloadHandler;
+        Runnable loop = reloadLoop;
+        if (handler != null && loop != null) {
+            handler.removeCallbacks(loop);
+            handler.postDelayed(loop, CHANGE_COALESCE_MS);
+        }
+    }
+
     /** Brings the next read forward, so the loop sees a state that just began (a placement preview). */
     private static void readSoon() {
         Handler handler = reloadHandler;
@@ -624,7 +634,8 @@ public final class ModuleSettings {
      */
     private static SharedPreferences readSource() {
         if (dev.android.dynamicisland.standalone.Standalone.ACTIVE) {
-            return readStandaloneSource();
+            // the settings screens configure their previews themselves: only the island process reads the store
+            return dev.android.dynamicisland.standalone.Standalone.ISLAND_PROCESS ? readStandaloneSource() : null;
         }
         boolean first = prefs == null;
         if (first) {
@@ -725,8 +736,14 @@ public final class ModuleSettings {
             return;
         }
         final android.content.Context app = ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx;
-        SharedPreferences.OnSharedPreferenceChangeListener notice =
-                (preferences, key) -> app.getContentResolver().notifyChange(SettingsProvider.CHANGED_URI, null);
+        SharedPreferences.OnSharedPreferenceChangeListener notice = (preferences, key) -> {
+            app.getContentResolver().notifyChange(SettingsProvider.CHANGED_URI, null);
+            if (dev.android.dynamicisland.standalone.Standalone.ACTIVE) {
+                // root-free: also tell the island process directly, so a change shows on the island right away
+                app.sendBroadcast(new android.content.Intent(dev.android.dynamicisland.standalone.Standalone.ACTION_SETTINGS_CHANGED)
+                        .setPackage(app.getPackageName()));
+            }
+        };
         NOTICES.put(store, notice);
         store.registerOnSharedPreferenceChangeListener(notice);
     }
@@ -744,7 +761,7 @@ public final class ModuleSettings {
             visualizer = source.getBoolean(KEY_VISUALIZER, true);
             colorIcons = source.getBoolean(KEY_COLOR_ICONS, false);
             shadeMedia = source.getBoolean(KEY_SHADE_MEDIA, true);
-            eventCharging = source.getBoolean(KEY_EVENT_CHARGING, true);
+            eventCharging = source.getBoolean(KEY_EVENT_CHARGING, chargingPopupByDefault());
             readOptionalDeviceSettings(source);
             eventRinger = source.getBoolean(KEY_EVENT_RINGER, true);
             eventBluetooth = source.getBoolean(KEY_EVENT_BLUETOOTH, true);
@@ -894,7 +911,7 @@ public final class ModuleSettings {
         showInFullscreen = settings.getBoolean(KEY_SHOW_IN_FULLSCREEN, false);
         showInLandscape = settings.getBoolean(KEY_SHOW_IN_LANDSCAPE, false);
         landscapeAtCamera = settings.getBoolean(KEY_LANDSCAPE_AT_CAMERA, false);
-        eventCharging = settings.getBoolean(KEY_EVENT_CHARGING, true);
+        eventCharging = settings.getBoolean(KEY_EVENT_CHARGING, chargingPopupByDefault());
         readOptionalDeviceSettings(settings);
         holeTextPaddingDp = clampHoleTextPadding(settings.getInt(KEY_HOLE_TEXT_PADDING_DP, 0));
         cardHeader = settings.getBoolean(KEY_CARD_HEADER, true);
@@ -1260,6 +1277,14 @@ public final class ModuleSettings {
      * Root-free app: the pill stays around the camera even with nothing going on, like a real Dynamic Island (the
      * user can still turn it off). The LSPosed module keeps its original default, off.
      */
+    /**
+     * Root-free app: off, because One UI's own charging pop-up cannot be hidden without root and the two would show
+     * together. The LSPosed module hides One UI's and keeps its default, on.
+     */
+    public static boolean chargingPopupByDefault() {
+        return !dev.android.dynamicisland.standalone.Standalone.ACTIVE;
+    }
+
     public static boolean alwaysVisibleByDefault() {
         return dev.android.dynamicisland.standalone.Standalone.ACTIVE;
     }

@@ -119,6 +119,7 @@ public final class IslandNotificationListener extends NotificationListenerServic
         IslandController controller = IslandController.get();
         if (controller == null) return; // the accessibility service is not running: nothing to draw on
         controller.onNotificationsSnapshot(all, importance, blocked);
+        IslandAccessibilityService.rescanSoon(); // notification icons in the status bar may have moved
         controller.requestRefresh();
     }
 

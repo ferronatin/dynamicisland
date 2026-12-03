@@ -181,6 +181,12 @@ public final class IslandWindow {
         }
     }
 
+    /** Removes the window for good (the root-free island builds a new one when the look settings change). */
+    public void destroy() {
+        hideReply();
+        detach();
+    }
+
     public boolean isAdded() {
         return added;
     }

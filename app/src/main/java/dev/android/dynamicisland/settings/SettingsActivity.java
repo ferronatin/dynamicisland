@@ -589,7 +589,7 @@ public final class SettingsActivity extends Activity {
                 selected -> prefs.edit().putInt(ModuleSettings.KEY_POPUP_SECONDS, selected + 3).apply());
         ui.category(page, getString(R.string.group_events_power), getString(R.string.desc_events_power));
         LinearLayout device = ui.card(page);
-        Switch charging = toggle(device, R.string.setting_event_charging, R.string.setting_event_charging_desc, ModuleSettings.KEY_EVENT_CHARGING, true);
+        Switch charging = toggle(device, R.string.setting_event_charging, R.string.setting_event_charging_desc, ModuleSettings.KEY_EVENT_CHARGING, ModuleSettings.chargingPopupByDefault());
         Switch chargingInfo = toggle(device, R.string.setting_charging_info, R.string.setting_charging_info_desc, ModuleSettings.KEY_CHARGING_INFO, false);
         Switch chargingStats = toggle(device, R.string.setting_charging_stats, R.string.setting_charging_stats_desc, ModuleSettings.KEY_CHARGING_STATS, false);
         Switch chargingText = toggle(device, R.string.setting_charging_text, R.string.setting_charging_text_desc, ModuleSettings.KEY_CHARGING_TEXT, false);
