@@ -788,4 +788,34 @@
     <string name="search_terms_screen_recording">запись экрана запись рекордер захват таймер остановить чип выключить отключить</string>
     <string name="setting_peek_pull_buttons">Кнопки по свайпу вниз</string>
     <string name="setting_peek_pull_buttons_desc">Карточки уведомлений открываются без кнопок. Потяните карточку вниз, чтобы их показать.</string>
+    <!-- root-free mode (accessibility overlay + notification access) -->
+    <string name="standalone_island_running">Остров работает</string>
+    <string name="standalone_island_running_detail">Остров ответил на эту проверку. Root не нужен.</string>
+    <string name="standalone_island_off">Остров выключен</string>
+    <string name="standalone_island_off_detail">Разрешите два обязательных разрешения ниже, чтобы запустить его.</string>
+    <string name="standalone_waiting_detail">Выключите и снова включите службу специальных возможностей или нажмите «Перезапустить остров».</string>
+    <string name="standalone_permissions">Разрешения</string>
+    <string name="standalone_permissions_desc">Всё работает на обычных разрешениях Android: без root и без LSPosed.</string>
+    <string name="standalone_perm_accessibility">Показ острова (специальные возможности)</string>
+    <string name="standalone_perm_accessibility_sum">Обязательно. Позволяет острову располагаться над строкой состояния и знать, какое приложение открыто и когда опущена шторка.</string>
+    <string name="standalone_perm_notifications">Доступ к уведомлениям</string>
+    <string name="standalone_perm_notifications_sum">Обязательно. Звонки, музыка, таймеры, навигация, загрузки и сообщения становятся карточками.</string>
+    <string name="standalone_perm_phone">Телефон</string>
+    <string name="standalone_perm_phone_sum">Необязательно. Показывает входящие звонки, пока они звонят.</string>
+    <string name="standalone_perm_nearby">Устройства поблизости</string>
+    <string name="standalone_perm_nearby_sum">Необязательно. Названия и заряд Bluetooth-наушников.</string>
+    <string name="standalone_perm_microphone">Микрофон</string>
+    <string name="standalone_perm_microphone_sum">Необязательно. Волна музыки следует за звуком. Ничего не записывается.</string>
+    <string name="standalone_perm_battery">Без ограничений батареи</string>
+    <string name="standalone_perm_battery_sum">Рекомендуется. Не даёт One UI усыплять остров.</string>
+    <string name="standalone_allowed">✓ Разрешено</string>
+    <string name="standalone_allow">Нажмите, чтобы разрешить</string>
+    <string name="standalone_restricted_note">Установили из APK-файла? Если переключатель серый, откройте «О приложении», нажмите ⋮ в правом верхнем углу, выберите «Разрешить ограниченные настройки» и попробуйте снова.</string>
+    <string name="standalone_popup_note">One UI по-прежнему показывает своё всплывающее окно для новых сообщений. Чтобы видеть их только на острове, откройте Настройки &gt; Уведомления &gt; Стиль всплывающих уведомлений и выберите «Кратко».</string>
+    <string name="standalone_restart">Перезапустить остров</string>
+    <string name="standalone_restart_sum">Закрывает и снова открывает остров, чтобы применить все изменения сразу.</string>
+    <string name="standalone_restart_confirm">Остров ненадолго закроется и запустится снова.</string>
+    <string name="standalone_accessibility_description">Рисует Dynamic Island над строкой состояния и замечает, какое приложение открыто и когда опущена шторка уведомлений. Не читает и не отправляет содержимое экрана.</string>
+    <string name="wide_idle_pill">Широкий пустой остров</string>
+    <string name="wide_idle_pill_desc">Постоянно видимая капсула такой же ширины, как при воспроизведении музыки, а не впритык к камере.</string>
 </resources>

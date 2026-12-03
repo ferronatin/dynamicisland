@@ -21,6 +21,8 @@ import dev.android.dynamicisland.island.view.IslandHost;
 import dev.android.dynamicisland.island.view.IslandView;
 import dev.android.dynamicisland.island.window.IslandWindow;
 import dev.android.dynamicisland.settings.ModuleSettings;
+import dev.android.dynamicisland.standalone.IslandAccessibilityService;
+import dev.android.dynamicisland.standalone.Standalone;
 import dev.android.dynamicisland.xposed.hooks.HideDuplicated;
 import dev.android.dynamicisland.xposed.hooks.ShadeMediaPlayer;
 import dev.android.dynamicisland.xposed.Diagnostics;
@@ -170,13 +172,16 @@ public final class IslandController implements IslandHost, IslandWindow.Listener
         sources.start(this::requestRefresh);
         // the position settings take effect without a restart (and the sample item comes and goes with them)
         ModuleSettings.setOnSwitchesChanged(() -> main.post(() -> {
+            if (!insideSystemUi()) placement.recreateWindow(); // root-free: apply the new look everywhere at once
             sources.syncOptionalSources();
             onNotificationsSnapshot(lastNotifications);
             requestRefresh();
-            HideDuplicated.rebuild();
-            ShadeMediaPlayer.refreshVisiblePlayers();
-            dev.android.dynamicisland.xposed.hooks.ShadeLiveCards.refreshVisibleCards(true);
-            dev.android.dynamicisland.xposed.hooks.StockPopupStyle.refresh();
+            if (insideSystemUi()) {
+                HideDuplicated.rebuild();
+                ShadeMediaPlayer.refreshVisiblePlayers();
+                dev.android.dynamicisland.xposed.hooks.ShadeLiveCards.refreshVisibleCards(true);
+                dev.android.dynamicisland.xposed.hooks.StockPopupStyle.refresh();
+            }
         }));
         ModuleSettings.setOnPlacementChanged(() -> main.post(() -> {
             placement.updateGeometry();
@@ -197,7 +202,8 @@ public final class IslandController implements IslandHost, IslandWindow.Listener
             ctx.registerReceiver(new BroadcastReceiver() {
                 @Override
                 public void onReceive(Context context, Intent intent) {
-                    if (!ModuleSettings.PACKAGE.equals(getSentFromPackage())) {
+                    // root-free: the receiver is not exported, so only the app itself can reach it
+                    if (insideSystemUi() && !ModuleSettings.PACKAGE.equals(getSentFromPackage())) {
                         return; // only the module's own settings app may move the island
                     }
                     if (Diagnostics.ACTION_STATUS_PING.equals(intent.getAction())) {
@@ -207,7 +213,7 @@ public final class IslandController implements IslandHost, IslandWindow.Listener
                     ModuleSettings.applyPlacementPreview(intent);
                     requestRefresh();
                 }
-            }, previewFilter(), Context.RECEIVER_EXPORTED);
+            }, previewFilter(), insideSystemUi() ? Context.RECEIVER_EXPORTED : Context.RECEIVER_NOT_EXPORTED);
         } catch (Throwable t) {
             XLog.e("position preview receiver failed", t);
         }
@@ -218,7 +224,26 @@ public final class IslandController implements IslandHost, IslandWindow.Listener
             XLog.e("speaker listener failed", t);
         }
         requestRefresh();
-        placement.scheduleFallbackWindow();
+        if (insideSystemUi()) placement.scheduleFallbackWindow();
+    }
+
+    /** False in the root-free app: the hooks into System UI's own views (shade rows, stock banners) are not there. */
+    private static boolean insideSystemUi() {
+        return !Standalone.ACTIVE;
+    }
+
+    /** Root-free: One UI's status bar icons moved (more notification icons, a wider clock): fit the pill again. */
+    public void onStatusBarIconsChanged() {
+        if (Looper.myLooper() != main.getLooper()) { main.post(this::onStatusBarIconsChanged); return; }
+        placement.updateGeometry();
+        requestRefresh();
+    }
+
+    /** Root-free: notification access arrived (or came back), so the media sessions can be read now. */
+    public void onStandaloneMediaAccess() {
+        if (Looper.myLooper() != main.getLooper()) { main.post(this::onStandaloneMediaAccess); return; }
+        sources.media.restartSessions();
+        requestRefresh();
     }
 
     /** Schedules one list rebuild on the main thread; many requests in a row cost a single refresh. Any thread. */
@@ -287,7 +312,7 @@ public final class IslandController implements IslandHost, IslandWindow.Listener
     /** Native popup pin/unpin can happen after the notification snapshot. */
     public void onSystemPopupChanged() {
         callPopup.setNotifications(lastNotifications, this::islandTakesCall);
-        dev.android.dynamicisland.xposed.hooks.ShadeLiveCards.refreshVisibleCards();
+        if (insideSystemUi()) dev.android.dynamicisland.xposed.hooks.ShadeLiveCards.refreshVisibleCards();
         requestRefresh();
     }
 
@@ -450,7 +475,7 @@ public final class IslandController implements IslandHost, IslandWindow.Listener
         int coverage = view == null ? 0 : view.shadeCardCoverageToken();
         if (coverage != shadeCardCoverage) {
             shadeCardCoverage = coverage;
-            dev.android.dynamicisland.xposed.hooks.ShadeLiveCards.refreshVisibleCards();
+            if (insideSystemUi()) dev.android.dynamicisland.xposed.hooks.ShadeLiveCards.refreshVisibleCards();
         }
     }
 
@@ -527,7 +552,7 @@ public final class IslandController implements IslandHost, IslandWindow.Listener
         placement.onExpandedChanged(expanded);
         sources.torch.onControlsExpanded(expanded);
         haptics.tick();
-        dev.android.dynamicisland.xposed.hooks.ShadeLiveCards.refreshVisibleCards();
+        if (insideSystemUi()) dev.android.dynamicisland.xposed.hooks.ShadeLiveCards.refreshVisibleCards();
         if (!expanded) requestRefresh();
         IslandWindow window = placement.window();
         if (window != null) {
@@ -545,11 +570,17 @@ public final class IslandController implements IslandHost, IslandWindow.Listener
 
     @Override
     public void onShadeDragStart(float downX, float downY, long downTime) {
+        if (!insideSystemUi()) {
+            // root-free: the status bar cannot be dragged for the user, but the shade can be opened for them
+            IslandAccessibilityService.openNotificationShade();
+            return;
+        }
         shadeDrag.start(downX, downY, downTime);
     }
 
     @Override
     public void onShadeDragEvent(MotionEvent event) {
+        if (!insideSystemUi()) return;
         shadeDrag.move(event);
     }
 
@@ -602,6 +633,11 @@ public final class IslandController implements IslandHost, IslandWindow.Listener
     @Override
     public void onWindowInsetsChanged() {
         placement.updateGeometry();
+        if (!insideSystemUi()) {
+            // root-free: a full-screen app hides the status bar, which the island's window sees in its insets
+            IslandWindow window = placement.window();
+            if (window != null) placement.setStatusBarWindowState(window.statusBarsHidden() ? 2 : 0);
+        }
     }
 
     // ---- refresh -------------------------------------------------------------------------------
@@ -632,8 +668,8 @@ public final class IslandController implements IslandHost, IslandWindow.Listener
     private void refreshNow() {
         try {
             refreshPosted = false;
-            ShadeMediaPlayer.refreshRecordingRows();
-            placement.ensureWindow(false);
+            if (insideSystemUi()) ShadeMediaPlayer.refreshRecordingRows();
+            placement.ensureWindow(!insideSystemUi()); // root-free: there is no status bar view to wait for
             IslandView view = placement.view();
             if (view == null) {
                 return;
@@ -642,7 +678,7 @@ public final class IslandController implements IslandHost, IslandWindow.Listener
             if (ModuleSettings.systemPopupStyle()) {
                 // Native popup rows take precedence. Samsung's app-owned call mini-window has no heads-up row
                 // on some builds; only that case needs the dedicated incoming-call fallback.
-                gathered.items.removeIf(item -> item.incomingCall && item.sourceKey != null
+                gathered.items.removeIf(item -> item.incomingCall && item.sourceKey != null && insideSystemUi()
                         && dev.android.dynamicisland.xposed.hooks.HeadsUpHooks.nativePopupPending(item.sourceKey));
                 sources.peeks.dismiss(sources.peeks.showing());
                 gathered.items.removeIf(item -> item.key.startsWith("peek:"));
@@ -654,7 +690,7 @@ public final class IslandController implements IslandHost, IslandWindow.Listener
             for (IslandItem item : gathered.items) if (item.incomingCall) ringing.add(item.key);
             incomingBanner.beforeUpdate(view, ringing, shape.shown);
             view.setItems(shape.shown, shape.hint, shape.bubbled);
-            if (incomingBanner.show(view, shape.shown)) {
+            if (incomingBanner.show(view, shape.shown) && insideSystemUi()) {
                 for (IslandItem item : shape.shown) if (item.incomingCall && view.isShowingCard(item))
                     dev.android.dynamicisland.xposed.hooks.HeadsUpHooks.dismissStock(item.sourceKey);
             }

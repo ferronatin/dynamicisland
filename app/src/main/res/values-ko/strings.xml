@@ -788,4 +788,34 @@
     <string name="search_terms_screen_recording">화면 녹화 녹화기 캡처 타이머 중지 칩 끄기 해제</string>
     <string name="setting_peek_pull_buttons">아래로 당겨 버튼 보기</string>
     <string name="setting_peek_pull_buttons_desc">알림 카드를 버튼 없이 엽니다. 카드를 아래로 당기면 버튼을 보여 줍니다.</string>
+    <!-- root-free mode (accessibility overlay + notification access) -->
+    <string name="standalone_island_running">아일랜드 실행 중</string>
+    <string name="standalone_island_running_detail">아일랜드가 이 확인에 응답했습니다. 루트가 필요 없습니다.</string>
+    <string name="standalone_island_off">아일랜드 꺼짐</string>
+    <string name="standalone_island_off_detail">아래 필수 권한 두 가지를 허용하면 시작됩니다.</string>
+    <string name="standalone_waiting_detail">접근성 서비스를 껐다가 다시 켜거나 아일랜드 다시 시작을 누르세요.</string>
+    <string name="standalone_permissions">권한</string>
+    <string name="standalone_permissions_desc">모두 일반 Android 권한으로 동작합니다. 루트도 LSPosed도 필요 없습니다.</string>
+    <string name="standalone_perm_accessibility">아일랜드 표시 (접근성)</string>
+    <string name="standalone_perm_accessibility_sum">필수. 아일랜드를 상태 표시줄 위에 띄우고, 어떤 앱이 열려 있는지와 알림창이 내려왔는지 알 수 있게 합니다.</string>
+    <string name="standalone_perm_notifications">알림 접근</string>
+    <string name="standalone_perm_notifications_sum">필수. 통화, 음악, 타이머, 길안내, 다운로드, 메시지가 카드가 됩니다.</string>
+    <string name="standalone_perm_phone">전화</string>
+    <string name="standalone_perm_phone_sum">선택. 전화가 울리는 동안 수신 전화를 표시합니다.</string>
+    <string name="standalone_perm_nearby">주변 기기</string>
+    <string name="standalone_perm_nearby_sum">선택. 블루투스 이어폰의 이름과 배터리.</string>
+    <string name="standalone_perm_microphone">마이크</string>
+    <string name="standalone_perm_microphone_sum">선택. 음악 파형이 소리를 따라 움직입니다. 아무것도 녹음하지 않습니다.</string>
+    <string name="standalone_perm_battery">배터리 제한 없음</string>
+    <string name="standalone_perm_battery_sum">권장. One UI가 아일랜드를 절전 상태로 만들지 않게 합니다.</string>
+    <string name="standalone_allowed">✓ 허용됨</string>
+    <string name="standalone_allow">눌러서 허용</string>
+    <string name="standalone_restricted_note">APK 파일로 설치했나요? 스위치가 회색이면 앱 정보에서 오른쪽 위 ⋮를 누르고 제한된 설정 허용을 선택한 다음 다시 시도하세요.</string>
+    <string name="standalone_popup_note">One UI는 새 메시지에 자체 팝업을 계속 표시합니다. 아일랜드에서만 보려면 설정 &gt; 알림 &gt; 알림 팝업 스타일에서 간략히를 선택하세요.</string>
+    <string name="standalone_restart">아일랜드 다시 시작</string>
+    <string name="standalone_restart_sum">모든 변경을 한 번에 적용하도록 아일랜드를 닫았다가 다시 엽니다.</string>
+    <string name="standalone_restart_confirm">아일랜드가 잠시 닫혔다가 다시 시작됩니다.</string>
+    <string name="standalone_accessibility_description">상태 표시줄 위에 Dynamic Island를 그리고, 어떤 앱이 열려 있는지와 알림창이 내려왔는지 알아챕니다. 화면 내용을 읽거나 보내지 않습니다.</string>
+    <string name="wide_idle_pill">넓은 빈 아일랜드</string>
+    <string name="wide_idle_pill_desc">항상 표시되는 알약이 카메라에 붙지 않고 음악 재생 중인 알약만큼 넓어집니다.</string>
 </resources>

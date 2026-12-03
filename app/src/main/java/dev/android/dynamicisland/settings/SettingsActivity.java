@@ -26,6 +26,7 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 import dev.android.dynamicisland.R;
+import dev.android.dynamicisland.standalone.Standalone;
 import dev.android.dynamicisland.island.rules.RuleDictionary;
 import dev.android.dynamicisland.xposed.Diagnostics;
 import java.util.ArrayDeque;
@@ -77,9 +78,12 @@ public final class SettingsActivity extends Activity {
         @Override public void run() {
             if (statusHero == null || isFinishing() || isDestroyed()) return;
             boolean connected = Diagnostics.statusAcknowledgedSince(SettingsActivity.this, statusNonce);
-            if (connected) ui.setHero(statusHero, true, getString(R.string.ui_connected), getString(R.string.ui_connected_detail));
+            boolean free = Standalone.ACTIVE;
+            if (connected) ui.setHero(statusHero, true, getString(free ? R.string.standalone_island_running : R.string.ui_connected),
+                    getString(free ? R.string.standalone_island_running_detail : R.string.ui_connected_detail));
             else if (SystemClock.elapsedRealtime() - statusRequested >= 3000)
-                ui.setHero(statusHero, false, getString(R.string.ui_connection_unknown), getString(R.string.status_waiting_detail));
+                ui.setHero(statusHero, false, getString(R.string.ui_connection_unknown),
+                        getString(free ? R.string.standalone_waiting_detail : R.string.status_waiting_detail));
             if (!connected && SystemClock.elapsedRealtime() - statusRequested < 3000) statusHandler.postDelayed(this, 250);
         }
     };
@@ -332,10 +336,16 @@ public final class SettingsActivity extends Activity {
         ui.searchEntry(page,search::launch);
         recommendations.addTo(page);
         statusHero = ui.hero(page);
-        ui.setHero(statusHero, false, getString(R.string.ui_checking_connection), getString(R.string.ui_status_hint));
-        statusNonce = Diagnostics.requestStatus(this);
-        statusRequested = SystemClock.elapsedRealtime();
-        statusHandler.post(statusPoll);
+        if (Standalone.ACTIVE && !StandaloneSetup.ready(this)) {
+            // root-free: nothing to ask until the island has its two permissions
+            ui.setHero(statusHero, false, getString(R.string.standalone_island_off), getString(R.string.standalone_island_off_detail));
+        } else {
+            ui.setHero(statusHero, false, getString(R.string.ui_checking_connection), getString(R.string.ui_status_hint));
+            statusNonce = Diagnostics.requestStatus(this);
+            statusRequested = SystemClock.elapsedRealtime();
+            statusHandler.post(statusPoll);
+        }
+        if (Standalone.ACTIVE) StandaloneSetup.addTo(this, ui, page);
         ui.category(page, getString(R.string.hub_settings));
         LinearLayout main = ui.card(page);
         ui.linkRow(main, getString(R.string.ui_notifications), getString(R.string.ui_notifications_summary), () -> open(this::notificationsPage));
@@ -346,7 +356,8 @@ public final class SettingsActivity extends Activity {
         ui.linkRow(main, getString(R.string.ui_about), getString(R.string.ui_about_summary), () -> open(this::aboutPage));
         LinearLayout restart = ui.card(page);
         ui.valueRow(restart, getString(R.string.ui_settings_language), languageLabel(), this::openLanguageSettings);
-        ui.actionRow(restart, getString(R.string.restart_systemui), getString(R.string.restart_systemui_sum), this::confirmRestart);
+        if (Standalone.ACTIVE) ui.actionRow(restart, getString(R.string.standalone_restart), getString(R.string.standalone_restart_sum), this::confirmRestart);
+        else ui.actionRow(restart, getString(R.string.restart_systemui), getString(R.string.restart_systemui_sum), this::confirmRestart);
         ui.note(page, getString(R.string.ui_language_scope));
     }
 
@@ -469,8 +480,11 @@ public final class SettingsActivity extends Activity {
     private void behaviorPage() {
         subPage(getString(R.string.ui_behavior));
         LinearLayout visibility = ui.card(page);
-        toggle(visibility, R.string.always_visible_island, R.string.always_visible_island_desc,
-                ModuleSettings.KEY_ALWAYS_VISIBLE, false);
+        Switch always = toggle(visibility, R.string.always_visible_island, R.string.always_visible_island_desc,
+                ModuleSettings.KEY_ALWAYS_VISIBLE, ModuleSettings.alwaysVisibleByDefault());
+        Switch wideIdle = toggle(visibility, R.string.wide_idle_pill, R.string.wide_idle_pill_desc,
+                ModuleSettings.KEY_WIDE_IDLE_PILL, ModuleSettings.alwaysVisibleByDefault());
+        dependent(always, OneUi.rowOf(wideIdle));
         toggle(visibility, R.string.swipe_up_hides, R.string.swipe_up_hides_desc,
                 ModuleSettings.KEY_SWIPE_UP_HIDES, true);
         toggle(visibility, R.string.swipe_down_opens, R.string.swipe_down_opens_desc,
@@ -575,7 +589,7 @@ public final class SettingsActivity extends Activity {
                 selected -> prefs.edit().putInt(ModuleSettings.KEY_POPUP_SECONDS, selected + 3).apply());
         ui.category(page, getString(R.string.group_events_power), getString(R.string.desc_events_power));
         LinearLayout device = ui.card(page);
-        Switch charging = toggle(device, R.string.setting_event_charging, R.string.setting_event_charging_desc, ModuleSettings.KEY_EVENT_CHARGING, true);
+        Switch charging = toggle(device, R.string.setting_event_charging, R.string.setting_event_charging_desc, ModuleSettings.KEY_EVENT_CHARGING, ModuleSettings.chargingPopupByDefault());
         Switch chargingInfo = toggle(device, R.string.setting_charging_info, R.string.setting_charging_info_desc, ModuleSettings.KEY_CHARGING_INFO, false);
         Switch chargingStats = toggle(device, R.string.setting_charging_stats, R.string.setting_charging_stats_desc, ModuleSettings.KEY_CHARGING_STATS, false);
         Switch chargingText = toggle(device, R.string.setting_charging_text, R.string.setting_charging_text_desc, ModuleSettings.KEY_CHARGING_TEXT, false);
@@ -766,6 +780,10 @@ public final class SettingsActivity extends Activity {
     }
 
     private void confirmRestart() {
+        if (Standalone.ACTIVE) {
+            StandaloneSetup.confirmRestart(this);
+            return;
+        }
         new AlertDialog.Builder(this)
                 .setTitle(R.string.restart_systemui)
                 .setMessage(R.string.restart_systemui_confirm)

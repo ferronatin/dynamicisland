@@ -135,6 +135,7 @@ final class SettingsSearchCatalog {
         add(Route.APPS,R.string.ui_allowed_apps,R.string.apps_choose_sum,R.string.search_terms_apps,R.string.apps_mode);
         add(Route.ADVANCED,R.string.reset_all,R.string.reset_all_desc,R.string.search_terms_reset,0);
         add(Route.BEHAVIOR,R.string.always_visible_island,R.string.always_visible_island_desc,0,0);
+        add(Route.BEHAVIOR,R.string.wide_idle_pill,R.string.wide_idle_pill_desc,0,0);
         add(Route.BEHAVIOR,R.string.swipe_up_hides,R.string.swipe_up_hides_desc,0,0);
         add(Route.BEHAVIOR,R.string.swipe_down_opens,R.string.swipe_down_opens_desc,0,0);
         add(Route.BEHAVIOR,R.string.show_in_fullscreen,R.string.show_in_fullscreen_desc,0,0);

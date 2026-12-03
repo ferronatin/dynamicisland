@@ -788,4 +788,34 @@
     <string name="search_terms_screen_recording">屏幕录制 录屏 录制 截取 计时 停止 胶囊 关闭 禁用</string>
     <string name="setting_peek_pull_buttons">下拉显示按钮</string>
     <string name="setting_peek_pull_buttons_desc">通知卡片打开时不显示按钮。向下拉动卡片即可显示。</string>
+    <!-- root-free mode (accessibility overlay + notification access) -->
+    <string name="standalone_island_running">灵动岛运行中</string>
+    <string name="standalone_island_running_detail">灵动岛已响应此检查。无需 root。</string>
+    <string name="standalone_island_off">灵动岛已关闭</string>
+    <string name="standalone_island_off_detail">允许下方两项必需权限即可启动。</string>
+    <string name="standalone_waiting_detail">请关闭再重新开启无障碍服务，或点按重启灵动岛。</string>
+    <string name="standalone_permissions">权限</string>
+    <string name="standalone_permissions_desc">全部使用普通的 Android 权限：无需 root，无需 LSPosed。</string>
+    <string name="standalone_perm_accessibility">显示灵动岛（无障碍）</string>
+    <string name="standalone_perm_accessibility_sum">必需。让灵动岛位于状态栏上方，并得知当前打开的应用以及通知栏何时被下拉。</string>
+    <string name="standalone_perm_notifications">通知使用权</string>
+    <string name="standalone_perm_notifications_sum">必需。通话、音乐、计时器、导航、下载和消息会变成卡片。</string>
+    <string name="standalone_perm_phone">电话</string>
+    <string name="standalone_perm_phone_sum">可选。在来电响铃时显示来电。</string>
+    <string name="standalone_perm_nearby">附近的设备</string>
+    <string name="standalone_perm_nearby_sum">可选。蓝牙耳机的名称和电量。</string>
+    <string name="standalone_perm_microphone">麦克风</string>
+    <string name="standalone_perm_microphone_sum">可选。让音乐波形跟随声音变化。不会录制任何内容。</string>
+    <string name="standalone_perm_battery">电池不受限制</string>
+    <string name="standalone_perm_battery_sum">建议开启。防止 One UI 让灵动岛进入休眠。</string>
+    <string name="standalone_allowed">✓ 已允许</string>
+    <string name="standalone_allow">点按以允许</string>
+    <string name="standalone_restricted_note">通过 APK 文件安装？如果开关显示为灰色，请打开应用信息，点按右上角的 ⋮，选择允许受限设置，然后重试。</string>
+    <string name="standalone_popup_note">One UI 仍会为新消息显示自己的弹出窗口。若只想在灵动岛上查看，请前往设置 &gt; 通知 &gt; 通知弹出样式，选择简要。</string>
+    <string name="standalone_restart">重启灵动岛</string>
+    <string name="standalone_restart_sum">关闭并重新打开灵动岛，使所有更改一次生效。</string>
+    <string name="standalone_restart_confirm">灵动岛会短暂关闭并重新启动。</string>
+    <string name="standalone_accessibility_description">在状态栏上方绘制 Dynamic Island，并得知当前打开的应用以及通知栏何时被下拉。不会读取或发送屏幕内容。</string>
+    <string name="wide_idle_pill">加宽空灵动岛</string>
+    <string name="wide_idle_pill_desc">常驻显示的胶囊与播放音乐时一样宽，而不是紧贴摄像头。</string>
 </resources>

@@ -178,6 +178,24 @@ final class IslandPlacement {
         statusBarView = null;
     }
 
+    /**
+     * Root-free: throws the island window away and builds a fresh one, so every appearance setting (colours, material,
+     * outline, shapes, fonts) is read again from scratch instead of only by the parts that watch for changes.
+     */
+    void recreateWindow() {
+        if (window == null) {
+            return;
+        }
+        try {
+            window.destroy();
+        } catch (Throwable t) {
+            XLog.e("island window removal failed", t);
+        }
+        window = null;
+        view = null;
+        ensureWindow(true);
+    }
+
     void ensureWindow(boolean withoutStatusBar) {
         if (window != null || (statusBarView == null && !withoutStatusBar)) {
             return;
@@ -322,7 +340,7 @@ final class IslandPlacement {
         boolean hiding = view != null && !view.isSuppressedNow();
         if (hiding != lastOriginalHiding) {
             lastOriginalHiding = hiding;
-            main.post(HideDuplicated::rebuild);
+            if (!dev.android.dynamicisland.standalone.Standalone.ACTIVE) main.post(HideDuplicated::rebuild);
         }
     }
 
@@ -377,7 +395,12 @@ final class IslandPlacement {
                     break;
             }
         }
-        view.setPillSize(ModuleSettings.pillHeightPercent(), ModuleSettings.pillMinWidthDp(), ModuleSettings.pillMaxWidthDp());
+        int maxWidthDp = ModuleSettings.pillMaxWidthDp();
+        if (dev.android.dynamicisland.standalone.Standalone.ACTIVE) {
+            // root-free: One UI's status bar icons stay where they are, so the pill keeps to the gap between them
+            maxWidthDp = dev.android.dynamicisland.standalone.Standalone.limitPillWidthDp(maxWidthDp, centerX, density);
+        }
+        view.setPillSize(ModuleSettings.pillHeightPercent(), ModuleSettings.pillMinWidthDp(), maxWidthDp);
         view.setHoleTextPadding(ModuleSettings.holeTextPaddingDp());
         view.setGeometry(width, centerX, centerY, holeD, tablet);
         // while the settings page is open the hole set by hand is drawn as a ring, to line it up with the real camera
@@ -602,6 +625,14 @@ final class IslandPlacement {
 
     /** Vertical centre of the status bar contents (where the camera hole is), in screen pixels. */
     private float statusBarCenterY() {
+        if (dev.android.dynamicisland.standalone.Standalone.ACTIVE && window != null) {
+            // root-free: no status bar view to measure, but the camera cutout is exactly where the island belongs
+            DisplayCutout cutout = window.cutout();
+            Rect top = cutout == null ? null : cutout.getBoundingRectTop();
+            if (top != null && !top.isEmpty()) {
+                return top.exactCenterY();
+            }
+        }
         if (statusBarView != null) {
             int id = statusBarView.getResources().getIdentifier("status_bar_contents", "id", "com.android.systemui");
             View contents = id == 0 ? null : statusBarView.findViewById(id);

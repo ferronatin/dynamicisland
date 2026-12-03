@@ -22,7 +22,9 @@ final class OaReader {
     private final Class<?> helper;
 
     OaReader(ClassLoader cl) {
-        helper = Refl.findClass(HELPER, cl);
+        // root-free: the app keeps the same store itself, filled from the notifications it can read
+        helper = dev.android.dynamicisland.standalone.Standalone.ACTIVE
+                ? dev.android.dynamicisland.standalone.OngoingStore.class : Refl.findClass(HELPER, cl);
     }
 
     boolean available() {

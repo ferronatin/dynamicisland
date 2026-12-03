@@ -20,6 +20,7 @@ import android.widget.FrameLayout;
 import dev.android.dynamicisland.island.view.IslandHost;
 import dev.android.dynamicisland.island.view.IslandView;
 import dev.android.dynamicisland.settings.ModuleSettings;
+import dev.android.dynamicisland.standalone.Standalone;
 import dev.android.dynamicisland.xposed.XLog;
 import java.lang.reflect.Field;
 
@@ -47,6 +48,14 @@ public final class IslandWindow {
      * Android's window policy still places this below keyguard dialogs.
      */
     private static final int TYPE_STATUS_BAR_SUB_PANEL = 2017;
+
+    /**
+     * The window type: inside System UI the status-bar sub panel; in the root-free app an accessibility overlay, the
+     * one window an ordinary app may put above the status bar and the camera cutout (its service owns the token).
+     */
+    private static int windowType() {
+        return Standalone.ACTIVE ? WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY : TYPE_STATUS_BAR_SUB_PANEL;
+    }
 
     final Context context;
     public final IslandView view;
@@ -120,6 +129,10 @@ public final class IslandWindow {
     // TYPE_STATUS_BAR_SUB_PANEL is a hidden framework window type used only inside SystemUI.
     @android.annotation.SuppressLint("WrongConstant")
     private static Context createWindowContext(Context systemUiContext) {
+        if (Standalone.ACTIVE) {
+            // the accessibility service's own context carries the token its overlay windows need
+            return systemUiContext;
+        }
         Display display = systemUiContext.getSystemService(DisplayManager.class).getDisplay(Display.DEFAULT_DISPLAY);
         try {
             return systemUiContext.createWindowContext(display, TYPE_STATUS_BAR_SUB_PANEL, null);
@@ -135,12 +148,15 @@ public final class IslandWindow {
 
     private static WindowManager.LayoutParams createLayoutParams() {
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 1, TYPE_STATUS_BAR_SUB_PANEL, WINDOW_FLAGS, PixelFormat.TRANSLUCENT);
+                ViewGroup.LayoutParams.MATCH_PARENT, 1, windowType(), WINDOW_FLAGS, PixelFormat.TRANSLUCENT);
         lp.gravity = Gravity.TOP | Gravity.LEFT;
         lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
         lp.setFitInsetsTypes(0);
         lp.windowAnimations = 0;
         lp.setTitle("DynamicIsland");
+        if (Standalone.ACTIVE) {
+            return lp; // System UI's private window flags are not an app's to set
+        }
         try {
             Field privateFlags = WindowManager.LayoutParams.class.getField("privateFlags");
             privateFlags.setInt(lp, privateFlags.getInt(lp) | PRIVATE_FLAGS);
@@ -163,6 +179,12 @@ public final class IslandWindow {
         } catch (Throwable t) {
             XLog.e("addView failed", t);
         }
+    }
+
+    /** Removes the window for good (the root-free island builds a new one when the look settings change). */
+    public void destroy() {
+        hideReply();
+        detach();
     }
 
     public boolean isAdded() {
@@ -442,6 +464,9 @@ public final class IslandWindow {
     /** Shows the text field for answering below the island's cards; false when the window cannot be added. */
     public boolean showReply(CharSequence hint, CharSequence sendLabel, ReplyListener listener) {
         hideReply();
+        if (Standalone.ACTIVE) {
+            return false; // an overlay cannot take the keyboard: the conversation opens instead
+        }
         try {
             ReplyBar bar = new ReplyBar(context, hint, sendLabel, listener);
             float density = context.getResources().getDisplayMetrics().density;
@@ -558,6 +583,13 @@ public final class IslandWindow {
 
     public Rect windowBounds() {
         return windowManager.getCurrentWindowMetrics().getBounds();
+    }
+
+    /** Root-free: whether the app in front hid the status bar (full screen), as this window's insets say. */
+    public boolean statusBarsHidden() {
+        WindowInsets insets = root.getRootWindowInsets();
+        return insets != null && !insets.isVisible(WindowInsets.Type.statusBars())
+                && insets.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top > 0;
     }
 
     public DisplayCutout cutout() {

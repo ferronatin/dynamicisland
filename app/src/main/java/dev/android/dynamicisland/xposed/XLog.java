@@ -50,6 +50,9 @@ public final class XLog {
     }
 
     private static void toBridge(String line) {
+        if (dev.android.dynamicisland.standalone.Standalone.ACTIVE) {
+            return; // the root-free app has no LSPosed log; logcat has the line
+        }
         try {
             XposedBridge.log(BRIDGE_PREFIX + line);
         } catch (Throwable ignored) {
