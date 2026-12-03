@@ -124,7 +124,7 @@ public final class OngoingStore {
         data.mPendingIntent = n.contentIntent;
         data.mNotificationEntry = new Entry();
         data.mNotificationEntry.mSbn = sbn;
-        data.mUserId = sbn.getUser() == null ? 0 : sbn.getUser().getIdentifier();
+        data.mUserId = sbn.getUserId();
         data.mWhen = n.when > 0 && n.extras.getBoolean(Notification.EXTRA_SHOW_WHEN, false) ? n.when : null;
         data.mAppName = label(ctx, sbn.getPackageName());
         data.mChipIcon = n.getSmallIcon();
